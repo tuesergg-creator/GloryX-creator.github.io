@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>GloryX | Valorant Hile Marketi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000000;
+            font-family: 'Inter', sans-serif;
+            color: #f0f3fa;
+            line-height: 1.5;
+            padding: 2rem 1.5rem;
+            cursor: none;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Canvas arka plan (hareketli noktalar ve bağlantılar) */
+        #networkCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(circle at 20% 30%, #0a0a0f, #000000);
+        }
+
+        /* Kenarlara siyah fade efekti */
+        .edge-vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            box-shadow: inset 0 0 120px 60px rgba(0, 0, 0, 0.7), inset 0 0 40px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .border-glow {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            pointer-events: none;
+            z-index: 1;
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 2rem;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        /* header */
+        .market-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(12, 12, 20, 0.8);
+            backdrop-filter: blur(8px);
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            border: 1px solid rgba(59,130,246,0.5);
+            box-shadow: 0 0 20px rgba(59,130,246,0.3);
+        }
+        .logo i {
+            font-size: 2.2rem;
+            color: #3b82f6;
+            filter: drop-shadow(0 0 5px #3b82f6);
+        }
+        .logo h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .logo span {
+            color: #3b82f6;
+            text-shadow: 0 0 5px #3b82f6;
+        }
+        .sub {
+            margin-top: 1rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* NEDEN BİZ? */
+        .why-us {
+            margin: 3rem 0 4rem;
+        }
+        .why-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+        }
+        .why-title::before {
+            content: "# ";
+            color: #3b82f6;
+        }
+        .features-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+        }
+        .feature-card {
+            background: rgba(10, 10, 18, 0.7);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 1.8rem;
+            padding: 1.8rem;
+            flex: 1;
+            min-width: 220px;
+            text-align: center;
+            transition: 0.25s ease;
+        }
+        .feature-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-5px);
+            box-shadow: 0 0 20px rgba(59,130,246,0.2);
+        }
+        .feature-card i {
+            font-size: 2.3rem;
+            color: #3b82f6;
+            margin-bottom: 1rem;
+        }
+        .feature-card h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .feature-card p {
+            font-size: 0.85rem;
+            color: #9ca3af;
+        }
+
+        /* ÜRÜN DURUMU BÖLÜMÜ */
+        .status-section {
+            margin: 3rem 0;
+            background: rgba(8, 8, 16, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 2rem;
+            border: 1px solid rgba(59,130,246,0.3);
+        }
+        .status-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .status-sub {
+            text-align: center;
+            color: #8a9ac0;
+            font-size: 0.8rem;
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+        }
+        .status-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+        .status-card {
+            background: #0a0a14;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            flex: 1;
+            min-width: 260px;
+            border-left: 4px solid #10b981;
+            transition: 0.2s;
+        }
+        .status-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+        .status-badge {
+            display: inline-block;
+            background: #10b98120;
+            color: #10b981;
+            padding: 0.2rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+            border: 1px solid #10b981;
+        }
+        .status-desc {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        /* paketler - 4 paket (Günlük, Haftalık, Yıllık, Ömür Boyu) */
+        .packages-section {
+            margin: 3rem 0;
+            transition: all 0.3s ease;
+        }
+        .packages-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .packages-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        .package-card {
+            background: rgba(12, 12, 20, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(59,130,246,0.4);
+            border-radius: 2rem;
+            padding: 2rem;
+            flex: 1;
+            min-width: 240px;
+            max-width: 280px;
+            transition: all 0.3s;
+            text-align: center;
+            position: relative;
+        }
+        .package-card:hover {
+            transform: translateY(-8px);
+            border-color: #3b82f6;
+            box-shadow: 0 20px 30px -12px rgba(59,130,246,0.3);
+        }
+
+        /* ÖMÜR BOYU PAKET (LIFETIME) - parlama ve taç efekti */
+        .package-card.lifetime {
+            border: 2px solid #facc15;
+            box-shadow: 0 0 0 2px rgba(250,204,21,0.3), 0 25px 40px -12px #facc1566;
+            animation: crownGlow 2s ease-in-out infinite;
+        }
+        @keyframes crownGlow {
+            0% { box-shadow: 0 0 0 0 #facc1540, 0 25px 40px -12px #facc1566; }
+            50% { box-shadow: 0 0 0 8px #facc1520, 0 30px 50px -10px #facc1599; }
+            100% { box-shadow: 0 0 0 0 #facc1540, 0 25px 40px -12px #facc1566; }
+        }
+        .crown-icon {
+            position: absolute;
+            top: -18px;
+            right: 20px;
+            font-size: 2.2rem;
+            filter: drop-shadow(0 0 8px #facc15);
+            animation: crownBounce 1.5s ease infinite;
+        }
+        @keyframes crownBounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(5deg); }
+        }
+
+        .package-type {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #60a5fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 1rem 0;
+            color: #facc15;
+            text-shadow: 0 0 8px #facc1540;
+        }
+        .price small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #9ca3af;
+        }
+        .features-list {
+            list-style: none;
+            margin: 1.5rem 0;
+            text-align: left;
+        }
+        .features-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0.7rem;
+            font-size: 0.85rem;
+            color: #cbd5e6;
+        }
+        .features-list li i {
+            color: #3b82f6;
+        }
+        .package-buy {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 1px solid #3b82f6;
+            padding: 0.8rem;
+            border-radius: 2.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .package-buy:hover {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            box-shadow: 0 0 15px #3b82f6;
+        }
+
+        /* Örnek Fotoğraf Bölümü */
+        .sample-image-section {
+            margin: 3rem 0;
+            text-align: center;
+        }
+        .sample-image-section h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #e2e8f0;
+        }
+        .sample-image-section h3::before {
+            content: "# ";
+            color: #3b82f6;
+        }
+        .sample-image-card {
+            background: rgba(8, 8, 16, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            padding: 1rem;
+            display: inline-block;
+            border: 1px solid rgba(59,130,246,0.4);
+            transition: 0.2s;
+            max-width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        .sample-image-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            border-radius: 1rem;
+            box-shadow: inset 0 0 30px 15px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(0,0,0,0.5);
+            z-index: 1;
+        }
+        .sample-image-card img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 1rem;
+            display: block;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);
+            filter: blur(3px) brightness(0.9);
+            transition: filter 0.3s ease;
+            position: relative;
+            z-index: 0;
+        }
+        .sample-image-card:hover img {
+            filter: blur(1px) brightness(1);
+        }
+        .sample-image-card:hover::before {
+            box-shadow: inset 0 0 20px 8px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(59,130,246,0.3);
+        }
+
+        /* Discord yönlendirme mesajı */
+        .discord-message {
+            text-align: center;
+            padding: 3rem;
+            background: rgba(8, 8, 16, 0.8);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            border: 1px solid rgba(88, 101, 242, 0.5);
+            margin: 2rem 0;
+            animation: fadeInUp 0.5s ease;
+        }
+        .discord-message h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff, #5865F2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .discord-message p {
+            color: #cbd5e6;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+        .discord-message .discord-big-btn {
+            background: #5865F2;
+            padding: 1rem 2rem;
+            border-radius: 3rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: 0.2s;
+            cursor: pointer;
+            border: none;
+            color: white;
+            text-decoration: none;
+        }
+        .discord-message .discord-big-btn:hover {
+            background: #4752c4;
+            transform: scale(1.05);
+            box-shadow: 0 0 25px #5865F2;
+        }
+        .back-home-btn {
+            background: rgba(59,130,246,0.2);
+            border: 1px solid #3b82f6;
+            padding: 0.8rem 1.8rem;
+            border-radius: 3rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.2s;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            color: #e2e8f0;
+        }
+        .back-home-btn:hover {
+            background: #3b82f6;
+            border-color: #60a5fa;
+            transform: translateY(-2px);
+        }
+        .hidden {
+            display: none;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            font-size: 0.7rem;
+            color: #5b6e8c;
+            border-top: 1px solid #1e293b;
+        }
+
+        /* CURSOR */
+        .custom-cursor {
+            position: fixed;
+            width: 32px;
+            height: 32px;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 6px;
+            height: 6px;
+            background: #facc15;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 8px #facc15;
+        }
+        .ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 28px;
+            height: 28px;
+            border: 2px solid #3b82f6;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.8;
+            transition: all 0.2s;
+        }
+        .custom-cursor.hover-active .ring {
+            width: 50px;
+            height: 50px;
+            border-color: #facc15;
+            background: rgba(250,204,21,0.08);
+        }
+
+        @media (max-width: 900px) {
+            body { padding: 1rem; }
+            .discord-message { padding: 1.5rem; }
+            .discord-message h2 { font-size: 1.3rem; }
+            .border-glow { top: 10px; left: 10px; right: 10px; bottom: 10px; }
+            .packages-grid { gap: 1.5rem; }
+            .package-card { min-width: 220px; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="networkCanvas"></canvas>
+<div class="edge-vignette"></div>
+<div class="border-glow"></div>
+
+<!-- ANA SAYFA İÇERİĞİ -->
+<div class="container" id="mainContainer">
+    <div class="market-header">
+        <div class="logo">
+            <i class='bx bxs-joystick'></i>
+            <h1>Glory<span>X</span></h1>
+        </div>
+        <div class="sub">✦ VALORANT PREMIUM HİLE | %100 GİZLİ & SINIRSIZ DESTEK ✦</div>
+    </div>
+
+    <!-- NEDEN BİZ? -->
+    <div class="why-us" id="whyUsSection">
+        <div class="why-title">Neden GloryX?</div>
+        <div class="features-grid">
+            <div class="feature-card"><i class='bx bx-rocket'></i><h3>Anında Teslimat</h3><p>Ödeme sonrası otomatik anahtar & kurulum rehberi</p></div>
+            <div class="feature-card"><i class='bx bxl-discord-alt'></i><h3>Discord Ödeme</h3><p>Resmi Discord sunucumuz üzerinden güvenli ödeme</p></div>
+            <div class="feature-card"><i class='bx bx-shield-alt'></i><h3>Undetected Garanti</h3><p>Vanguard bypass + ücretsiz spoofer desteği</p></div>
+            <div class="feature-card"><i class='bx bx-headphone'></i><h3>7/24 Destek</h3><p>Her zaman yanınızda, anında çözüm</p></div>
+        </div>
+    </div>
+
+    <!-- ÜRÜN DURUMU -->
+    <div class="status-section" id="statusSection">
+        <div class="status-title"># Ürün Durumu</div>
+        <div class="status-sub">ANLIK GÜNCELLEME TAKİBİ</div>
+        <div class="status-grid">
+            <div class="status-card">
+                <h3>Valorant Slotted</h3>
+                <div class="status-badge">✓ UNDETECTED</div>
+                <div class="status-desc">Ürün şu anda tamamen güvenli ve tespit edilmemiş durumda. Sorunsuz bir şekilde kullanabilirsiniz.</div>
+            </div>
+            <div class="status-card">
+                <h3>HWID SPOOFER</h3>
+                <div class="status-badge">✓ UNDETECTED</div>
+                <div class="status-desc">Ürün şu anda tamamen güvenli ve tespit edilmemiş durumda. Sorunsuz bir şekilde kullanabilirsiniz.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 PAKET: GÜNLÜK, HAFTALIK, YILLIK, ÖMÜR BOYU (LIFETIME) -->
+    <div class="packages-section" id="packagesSection">
+        <div class="packages-title">🎯 HİLE PAKETLERİ</div>
+        <div class="packages-grid">
+            <!-- GÜNLÜK -->
+            <div class="package-card">
+                <div class="package-type">GÜNLÜK</div>
+                <div class="price">80 <small>₺</small></div>
+                <ul class="features-list">
+                    <li><i class='bx bx-check'></i> Aimbot + Triggerbot</li>
+                    <li><i class='bx bx-check'></i> ESP / Wallhack / Radar</li>
+                    <li><i class='bx bx-check'></i> HWID Spoofer dahil</li>
+                    <li><i class='bx bx-check'></i> Anti-Ban & Gizli Mod</li>
+                    <li><i class='bx bx-check'></i> 7/24 Destek</li>
+                </ul>
+                <div class="package-buy" data-pkg="Günlük 80₺">Satın Al</div>
+            </div>
+            <!-- HAFTALIK -->
+            <div class="package-card">
+                <div class="package-type">HAFTALIK</div>
+                <div class="price">250 <small>₺</small></div>
+                <ul class="features-list">
+                    <li><i class='bx bx-check'></i> Aimbot + Triggerbot</li>
+                    <li><i class='bx bx-check'></i> ESP / Wallhack / Radar</li>
+                    <li><i class='bx bx-check'></i> HWID Spoofer dahil</li>
+                    <li><i class='bx bx-check'></i> Anti-Ban & Gizli Mod</li>
+                    <li><i class='bx bx-check'></i> Öncelikli Destek</li>
+                </ul>
+                <div class="package-buy" data-pkg="Haftalık 250₺">Satın Al</div>
+            </div>
+            <!-- YILLIK (normal, parlama yok) -->
+            <div class="package-card">
+                <div class="package-type">YILLIK</div>
+                <div class="price">1400 <small>₺</small></div>
+                <ul class="features-list">
+                    <li><i class='bx bx-check'></i> Aimbot + Triggerbot</li>
+                    <li><i class='bx bx-check'></i> ESP / Wallhack / Radar</li>
+                    <li><i class='bx bx-check'></i> HWID Spoofer dahil</li>
+                    <li><i class='bx bx-check'></i> Anti-Ban & Gizli Mod</li>
+                    <li><i class='bx bx-check'></i> Tüm Güncellemeler Dahil</li>
+                </ul>
+                <div class="package-buy" data-pkg="Yıllık 1400₺">Satın Al</div>
+            </div>
+            <!-- ÖMÜR BOYU (LIFETIME) - TAÇLI VE PARLAK -->
+            <div class="package-card lifetime">
+                <div class="crown-icon">👑</div>
+                <div class="package-type">ÖMÜR BOYU</div>
+                <div class="price">3000 <small>₺</small></div>
+                <ul class="features-list">
+                    <li><i class='bx bx-check'></i> Aimbot + Triggerbot</li>
+                    <li><i class='bx bx-check'></i> ESP / Wallhack / Radar</li>
+                    <li><i class='bx bx-check'></i> HWID Spoofer dahil</li>
+                    <li><i class='bx bx-check'></i> Anti-Ban & Gizli Mod</li>
+                    <li><i class='bx bx-check'></i> VIP Ömür Boyu Destek</li>
+                    <li><i class='bx bx-check'></i> Tüm Güncellemeler Ücretsiz</li>
+                </ul>
+                <div class="package-buy" data-pkg="Ömür Boyu 3000₺">Satın Al</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÖRNEK FOTOĞRAF BÖLÜMÜ -->
+    <div class="sample-image-section">
+        <h3>Örnek Görsel</h3>
+        <div class="sample-image-card">
+            <img src="https://i.imgur.com/FPmqjYW.png" alt="Örnek fotoğraf" loading="lazy">
+        </div>
+    </div>
+
+    <footer id="footerSection">
+        <i class='bx bx-shield-quarter'></i> GloryX | Discord ile güvenli ödeme | 7/24 destek<br>
+        © 2025 GloryX - Valorant Hile Marketi
+    </footer>
+</div>
+
+<!-- DISCORD YÖNLENDİRME MESAJI (LİNK GÜNCELLENDİ) -->
+<div class="container hidden" id="discordMessageContainer">
+    <div class="discord-message">
+        <i class='bx bxl-discord-alt' style="font-size: 3rem; color: #5865F2; margin-bottom: 1rem; display: inline-block;"></i>
+        <h2>Satın Alma İşleminiz İçin</h2>
+        <p>Lütfen aşağıdaki Discord sunucumuza katılın ve yetkililere ulaşarak ödeme işleminizi tamamlayın.</p>
+        <a href="https://discord.gg/JWyyffvTSF" target="_blank" class="discord-big-btn" id="redirectDiscordBtn">
+            <i class='bx bxl-discord-alt' style="font-size: 1.5rem;"></i> GloryX Discord Sunucusuna Katıl
+        </a>
+        <div class="back-home-btn" id="backToHomeBtn">
+            <i class='bx bx-arrow-back'></i> Ana Sayfaya Dön
+        </div>
+        <p style="margin-top: 1.5rem; font-size: 0.8rem; color: #7e8a98;">🔒 Güvenli ödeme ve anında destek için Discord üzerinden iletişime geçin.</p>
+    </div>
+</div>
+
+<!-- CURSOR -->
+<div class="custom-cursor" id="customCursor">
+    <div class="dot"></div>
+    <div class="ring"></div>
+</div>
+
+<script>
+    // ---------- HAREKETLİ NOKTA ve BAĞLANTI ARKA PLANI ----------
+    const canvas = document.getElementById('networkCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+    const particleCount = 100;
+    const connectionDistance = 150;
+
+    function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+    }
+
+    function initParticles() {
+        particles = [];
+        for(let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                radius: Math.random() * 2.5 + 1.2
+            });
+        }
+    }
+
+    function drawNetwork() {
+        if(!ctx) return;
+        ctx.clearRect(0, 0, width, height);
+        
+        for(let i = 0; i < particles.length; i++) {
+            let p = particles[i];
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(59, 130, 246, ${0.35 + Math.sin(Date.now() * 0.001 + i) * 0.1})`;
+            ctx.fill();
+            
+            for(let j = i + 1; j < particles.length; j++) {
+                let p2 = particles[j];
+                let dx = p.x - p2.x;
+                let dy = p.y - p2.y;
+                let dist = Math.sqrt(dx*dx + dy*dy);
+                if(dist < connectionDistance) {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    let opacity = (1 - dist / connectionDistance) * 0.2;
+                    ctx.strokeStyle = `rgba(100, 150, 255, ${opacity})`;
+                    ctx.lineWidth = 0.8;
+                    ctx.stroke();
+                }
+            }
+        }
+        
+        for(let i = 0; i < particles.length; i++) {
+            let p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            if(p.x < 0) p.x = width;
+            if(p.x > width) p.x = 0;
+            if(p.y < 0) p.y = height;
+            if(p.y > height) p.y = 0;
+        }
+        requestAnimationFrame(drawNetwork);
+    }
+
+    window.addEventListener('resize', () => {
+        resizeCanvas();
+        initParticles();
+    });
+    resizeCanvas();
+    initParticles();
+    drawNetwork();
+
+    // ---------- CURSOR ----------
+    const cursor = document.getElementById('customCursor');
+    let mouseX = 0, mouseY = 0, cursorX = 0, cursorY = 0;
+    document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    });
+    function animateCursor() {
+        cursorX += (mouseX - cursorX) * 0.12;
+        cursorY += (mouseY - cursorY) * 0.12;
+        cursor.style.left = cursorX + 'px';
+        cursor.style.top = cursorY + 'px';
+        requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+    const interactive = document.querySelectorAll('button, .package-buy, .discord-big-btn, .back-home-btn, .feature-card, .package-card, .sample-image-card, .logo');
+    interactive.forEach(el => {
+        if(el) {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover-active'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover-active'));
+        }
+    });
+    if(window.matchMedia("(pointer: coarse)").matches) {
+        document.body.style.cursor = "auto";
+        cursor.style.display = "none";
+    }
+
+    // ---------- SAYFA GEÇİŞ FONKSİYONLARI ----------
+    const mainContainer = document.getElementById('mainContainer');
+    const discordContainer = document.getElementById('discordMessageContainer');
+    
+    function showDiscordMessage() {
+        mainContainer.classList.add('hidden');
+        discordContainer.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    function showMainPage() {
+        discordContainer.classList.add('hidden');
+        mainContainer.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    // Tüm satın al butonlarına event ekle
+    const buyButtons = document.querySelectorAll('.package-buy');
+    buyButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            showDiscordMessage();
+        });
+    });
+    
+    // Geri dön butonu
+    const backBtn = document.getElementById('backToHomeBtn');
+    if(backBtn) {
+        backBtn.addEventListener('click', () => {
+            showMainPage();
+        });
+    }
+</script>
+</body>
+</html>
